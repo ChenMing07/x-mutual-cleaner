@@ -873,7 +873,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         ok: true,
         payload: {
           app: APP_NAME,
-          version: "3.1.0",
+          version: "3.2.0",
           exportedAt: new Date().toISOString(),
           safety,
           whitelist: Array.isArray(loc.xmcWhitelist) ? loc.xmcWhitelist : []

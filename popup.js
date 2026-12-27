@@ -353,17 +353,17 @@ function renderAll(forceList = false) {
   const cntNvNz = pendingAll.filter(u => matchesCombo(u, "nv_nz")).length;
   const cntAll3 = pendingAll.filter(u => matchesCombo(u, "all3")).length;
   const comboSel = $("selCombo");
-  comboSel.options[0].textContent = "组合筛选：不限";
-  comboSel.options[1].textContent = `未回关 + 非中文 (${cntNbNz})`;
-  comboSel.options[2].textContent = `未回关 + 非蓝V (${cntNbNv})`;
-  comboSel.options[3].textContent = `非蓝V + 非中文 (${cntNvNz})`;
+  comboSel.options[0].textContent = "组合";
+  comboSel.options[1].textContent = `未回+非中 (${cntNbNz})`;
+  comboSel.options[2].textContent = `未回+非蓝 (${cntNbNv})`;
+  comboSel.options[3].textContent = `非蓝+非中 (${cntNvNz})`;
   comboSel.options[4].textContent = `三项全中 (${cntAll3})`;
   comboSel.value = activeCombo;
-  comboSel.className = activeCombo !== "none" ? "sel active" : "sel";
+  comboSel.className = activeCombo !== "none" ? "sel sel-combo active" : "sel sel-combo";
 
   const sortSel = $("selSort");
   sortSel.value = activeSort;
-  sortSel.className = activeSort !== "default" ? "sel active" : "sel";
+  sortSel.className = activeSort !== "default" ? "sel sel-sort active" : "sel sel-sort";
 
   // 渲染列表（签名防抖，避免 1s 轮询导致滚动抖动与悬停闪烁）
   const list = getFilteredList();
@@ -422,8 +422,8 @@ function renderAll(forceList = false) {
             </a>
             <div class="row-actions">
               <button class="act-mini" data-wl="${esc(h)}" type="button" title="加入白名单永久保留">${SHIELD_SVG}</button>
-              <button class="unfollow-one" data-unf="${esc(h)}" type="button" ${isDone || qu.running ? "disabled" : ""}>${isDone ? "已清" : "取关"}</button>
               <button class="act-mini" data-rm="${esc(h)}" type="button" title="从列表移出">×</button>
+              <button class="unfollow-one" data-unf="${esc(h)}" type="button" ${isDone || qu.running ? "disabled" : ""}>${isDone ? "已清" : "取关"}</button>
             </div>
           </div>`;
       }).join("");

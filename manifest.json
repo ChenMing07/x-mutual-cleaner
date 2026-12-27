@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "互关清理 · 陈铭",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "X 关注关系清理助手：智能预判防 429 与精准倒计时后台自动续扫，支持粉丝数排序、组合筛选、批量白名单与波浪防封取关。",
   "icons": {
     "16": "icons/icon16.png",
