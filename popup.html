@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>互关清理 · 陈铭</title>
+<style>
+  :root,
+  html[data-theme="dark"] {
+    --bg: #0b0c0e;
+    --surface: #131519;
+    --surface-2: #1a1d23;
+    --inset: #0e1013;
+    --line: rgba(255, 255, 255, 0.075);
+    --line-strong: rgba(255, 255, 255, 0.14);
+    --ink: #f3f4f6;
+    --ink-2: #b4bac6;
+    --muted: #707784;
+    --dim: #444954;
+    --accent: #f59e0b;
+    --ok: #34d399;
+    --warn: #eab308;
+    --warn-soft: rgba(234, 179, 8, 0.09);
+    --warn-line: rgba(234, 179, 8, 0.22);
+    --danger: #f87171;
+    --danger-soft: rgba(239, 68, 68, 0.12);
+    --danger-line: rgba(248, 113, 113, 0.26);
+    --btn-bg: #f3f4f6;
+    --btn-hover: #ffffff;
+    --btn-ink: #0b0c0e;
+    --stop-bg: rgba(239, 68, 68, 0.14);
+    --stop-ink: #fca5a5;
+    --stop-line: rgba(248, 113, 113, 0.30);
+    --shadow: 0 1px 0 rgba(255, 255, 255, 0.035) inset, 0 8px 24px rgba(0, 0, 0, 0.34);
+  }
+
+  html[data-theme="light"] {
+    --bg: #f6f6f4;
+    --surface: #ffffff;
+    --surface-2: #efefeb;
+    --inset: #f2f2ef;
+    --line: rgba(17, 18, 20, 0.075);
+    --line-strong: rgba(17, 18, 20, 0.145);
+    --ink: #121316;
+    --ink-2: #4b4f58;
+    --muted: #848994;
+    --dim: #c1c5cd;
+    --accent: #d97706;
+    --ok: #15803d;
+    --warn: #b45309;
+    --warn-soft: rgba(180, 83, 9, 0.065);
+    --warn-line: rgba(180, 83, 9, 0.20);
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --danger-line: rgba(220, 38, 38, 0.22);
+    --btn-bg: #141518;
+    --btn-hover: #272a31;
+    --btn-ink: #ffffff;
+    --stop-bg: #fef2f2;
+    --stop-ink: #b91c1c;
+    --stop-line: rgba(220, 38, 38, 0.24);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.035), 0 6px 18px rgba(0, 0, 0, 0.04);
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  body {
+    width: 420px;
+    margin: 0;
+    padding: 14px;
+    background: var(--bg);
+    color: var(--ink);
+    font: 13px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.01em;
+  }
+
+  @keyframes livePulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.42); }
+    50% { box-shadow: 0 0 0 5px rgba(245, 158, 11, 0); }
+  }
+
+  .wrap { display: flex; flex-direction: column; gap: 10px; max-height: 590px; }
+
+  /* 顶部栏 */
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand img { width: 28px; height: 28px; border-radius: 7px; display: block; flex-shrink: 0; }
+  .brand-txt { min-width: 0; }
+  .title { font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.2; letter-spacing: -0.02em; }
+  .sub-line {
+    display: flex; align-items: center; gap: 5px;
+    margin-top: 2px; font-size: 11px; color: var(--muted);
+    white-space: nowrap; overflow: hidden;
+  }
+  .acct-btn {
+    border: none; background: transparent; padding: 0; margin: 0;
+    font: inherit; color: var(--ink-2); font-weight: 500;
+    cursor: pointer; transition: color 0.14s ease;
+    max-width: 120px; overflow: hidden; text-overflow: ellipsis;
+  }
+  .acct-btn:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+  .acct-inp {
+    width: 112px; height: 19px; padding: 0 6px;
+    border: 1px solid var(--line-strong); border-radius: 5px;
+    background: var(--inset); color: var(--ink); font: inherit; font-size: 11px; outline: none;
+  }
+  .sub-dot { color: var(--dim); }
+
+  .hd-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .icon-btn {
+    width: 27px; height: 27px; border-radius: 7px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; padding: 0; transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+  }
+  .icon-btn:hover, .icon-btn.on { border-color: var(--line-strong); color: var(--ink); background: var(--surface-2); }
+  .icon-btn svg { width: 13px; height: 13px; display: block; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 27px; padding: 0 9px; border-radius: 999px;
+    font-size: 11px; font-weight: 500; color: var(--muted);
+    background: var(--surface); border: 1px solid var(--line);
+    font-variant-numeric: tabular-nums;
+  }
+  .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--dim); }
+  .pill.run { color: var(--ink); border-color: var(--line-strong); }
+  .pill.run::before { background: var(--accent); animation: livePulse 2s ease-in-out infinite; }
+  .pill.cool { color: var(--warn); border-color: var(--warn-line); background: var(--warn-soft); }
+  .pill.cool::before { background: var(--warn); }
+
+  /* 核心概览卡 */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 13px 14px;
+    box-shadow: var(--shadow);
+  }
+  .hero-stats {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 12px; padding-bottom: 11px; border-bottom: 1px solid var(--line);
+  }
+  .hero-main .lbl { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .hero-main .num {
+    font-size: 30px; font-weight: 700; line-height: 1;
+    letter-spacing: -0.035em; color: var(--ink); font-variant-numeric: tabular-nums;
+  }
+  .sub-stats { display: flex; align-items: center; gap: 15px; }
+  .sub-stat { text-align: right; }
+  .sub-stat b {
+    display: block; font-size: 14px; font-weight: 600; color: var(--ink);
+    font-variant-numeric: tabular-nums; line-height: 1.15; letter-spacing: -0.015em;
+  }
+  .sub-stat span { display: block; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
+  .action-row { display: flex; align-items: center; gap: 7px; }
+  .scan-btn {
+    flex: 1; height: 36px; padding: 0 16px; border-radius: 9px; border: 1px solid transparent;
+    font: 600 12.5px/1 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    cursor: pointer; background: var(--btn-bg); color: var(--btn-ink);
+    transition: background 0.14s ease, transform 0.1s ease;
+  }
+  .scan-btn:hover { background: var(--btn-hover); }
+  .scan-btn:active { transform: scale(0.99); }
+  .scan-btn.stop { background: var(--stop-bg); color: var(--stop-ink); border-color: var(--stop-line); }
+
+  .ghost-btn {
+    height: 36px; padding: 0 13px; border-radius: 9px;
+    border: 1px solid var(--line-strong); background: var(--inset); color: var(--ink-2);
+    font: 500 12px/1 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    cursor: pointer; flex-shrink: 0; transition: all 0.14s ease;
+  }
+  .ghost-btn:hover { color: var(--ink); background: var(--surface-2); }
+
+  /* 统一单行状态与进度条 */
+  .status-strip {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    padding: 8px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    line-height: 1.35;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .status-strip.ok { color: var(--ok); }
+  .status-strip.warn { color: var(--warn); background: var(--warn-soft); border-color: var(--warn-line); }
+  .status-strip.err { color: var(--danger); background: var(--danger-soft); border-color: var(--danger-line); }
+  .strip-bar {
+    position: absolute; left: 0; top: 0; height: 2px; width: 0%;
+    background: var(--accent); transition: width 0.35s ease;
+  }
+  .strip-txt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .strip-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .strip-act {
+    border: 1px solid currentColor; background: transparent; color: inherit;
+    border-radius: 6px; padding: 2px 7px; font-size: 10.5px; font-weight: 500;
+    cursor: pointer; opacity: 0.85; transition: opacity 0.12s ease;
+  }
+  .strip-act:hover { opacity: 1; }
+  .strip-close {
+    border: none; background: transparent; color: inherit; opacity: 0.55;
+    cursor: pointer; padding: 0 2px; font-size: 14px; line-height: 1;
+  }
+  .strip-close:hover { opacity: 1; }
+
+  /* 设置与白名单抽屉 */
+  .safety-box {
+    padding: 13px; border-radius: 14px;
+    background: var(--surface); border: 1px solid var(--line-strong);
+    box-shadow: var(--shadow);
+    font-size: 11.5px; color: var(--ink-2);
+  }
+  .sf-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--line);
+  }
+  .sf-row-title { font-size: 12px; font-weight: 600; color: var(--ink); }
+  .sf-row-desc { font-size: 10.5px; color: var(--muted); margin-top: 1px; }
+
+  /* 极简开关 */
+  .switch { position: relative; display: inline-block; width: 34px; height: 20px; flex-shrink: 0; cursor: pointer; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; inset: 0; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--line-strong);
+    transition: all 0.16s ease;
+  }
+  .slider::before {
+    content: ""; position: absolute; left: 2px; top: 2px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--muted); transition: transform 0.16s ease, background 0.16s ease;
+  }
+  .switch input:checked + .slider { background: var(--btn-bg); border-color: transparent; }
+  .switch input:checked + .slider::before { transform: translateX(14px); background: var(--btn-ink); }
+
+  .sf-sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
+  .sf-title { font-weight: 600; color: var(--ink); font-size: 12px; }
+  .preset-bar {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px;
+    padding: 3px; border-radius: 8px; background: var(--inset); border: 1px solid var(--line);
+    margin-bottom: 6px;
+  }
+  .preset-bar button {
+    height: 25px; border: 1px solid transparent; border-radius: 6px;
+    background: transparent; color: var(--muted); font: 500 11px/1 inherit;
+    cursor: pointer; transition: all 0.14s ease;
+  }
+  .preset-bar button:hover:not(.on) { color: var(--ink); }
+  .preset-bar button.on { background: var(--surface); color: var(--ink); font-weight: 600; border-color: var(--line-strong); }
+  .preset-hint { font-size: 10.5px; color: var(--muted); margin-bottom: 9px; }
+
+  .safety-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 8px; }
+  .safety-grid label { display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; color: var(--muted); }
+  .safety-grid input, .sf-inline-inp {
+    width: 100%; border: 1px solid var(--line-strong); border-radius: 7px; padding: 4px 7px;
+    font-size: 12px; background: var(--inset); color: var(--ink); outline: none; font-variant-numeric: tabular-nums;
+  }
+  .sf-inline-inp { width: 42px; display: inline-block; text-align: center; padding: 3px 5px; }
+  .sf-foot { display: flex; justify-content: space-between; align-items: center; }
+  .sf-save {
+    border: none; border-radius: 7px; padding: 5px 13px; font-size: 11.5px; font-weight: 600;
+    background: var(--btn-bg); color: var(--btn-ink); cursor: pointer;
+  }
+
+  .wl-sec { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .wl-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 11px; color: var(--muted); }
+  .wl-tools { display: flex; align-items: center; gap: 9px; }
+  .wl-link {
+    border: none; background: transparent; color: var(--ink-2); font-size: 11px;
+    cursor: pointer; padding: 0; transition: color 0.12s ease;
+  }
+  .wl-link:hover { color: var(--ink); }
+  .wl-link.danger { color: var(--danger); }
+  .wl-add-row { display: flex; gap: 6px; margin-bottom: 7px; }
+  .wl-add-row input {
+    flex: 1; height: 27px; padding: 0 9px; border-radius: 7px;
+    border: 1px solid var(--line-strong); background: var(--inset); color: var(--ink);
+    font: inherit; font-size: 11.5px; outline: none;
+  }
+  .wl-add-row button {
+    height: 27px; padding: 0 10px; border-radius: 7px;
+    border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink);
+    font-size: 11px; font-weight: 500; cursor: pointer;
+  }
+  .wl-chips { display: flex; flex-wrap: wrap; gap: 5px; max-height: 70px; overflow-y: auto; }
+  .wl-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 7px; border-radius: 6px; font-size: 11px;
+    background: var(--inset); border: 1px solid var(--line); color: var(--ink-2);
+  }
+  .wl-chip button { border: none; background: transparent; color: var(--muted); cursor: pointer; padding: 0; font-size: 12px; line-height: 1; }
+  .wl-chip button:hover { color: var(--danger); }
+
+  /* 列表卡片 */
+  .list-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden;
+  }
+  .filter-bar {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px;
+    padding: 3px; margin: 10px 10px 0; border-radius: 9px;
+    background: var(--inset); border: 1px solid var(--line);
+  }
+  .filter-bar button {
+    height: 27px; border: 1px solid transparent; border-radius: 6px;
+    background: transparent; color: var(--muted); font-size: 11px; font-weight: 500;
+    cursor: pointer; font-family: inherit; font-variant-numeric: tabular-nums;
+    transition: all 0.14s ease; white-space: nowrap; padding: 0 3px;
+  }
+  .filter-bar button:hover:not(.on) { color: var(--ink); }
+  .filter-bar button.on {
+    background: var(--surface); color: var(--ink); font-weight: 600;
+    border-color: var(--line-strong);
+  }
+
+  .toolbar {
+    padding: 8px 10px 6px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .search-wrap { position: relative; }
+  .search-wrap svg {
+    position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+    width: 13px; height: 13px; color: var(--muted); pointer-events: none;
+  }
+  .search {
+    width: 100%; height: 30px; padding: 0 10px 0 28px;
+    border: 1px solid var(--line); border-radius: 8px;
+    font: inherit; font-size: 12px; background: var(--inset); color: var(--ink); outline: none;
+  }
+  .search:focus { border-color: var(--line-strong); }
+
+  .ctrl-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .sel {
+    height: 27px; padding: 0 22px 0 9px; border-radius: 7px;
+    border: 1px solid var(--line); background: var(--inset); color: var(--ink-2);
+    font: inherit; font-size: 11px; outline: none; cursor: pointer;
+    appearance: none; -webkit-appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 12px) 11px, calc(100% - 8px) 11px;
+    background-size: 4px 4px, 4px 4px; background-repeat: no-repeat;
+  }
+  .sel:focus, .sel:hover { border-color: var(--line-strong); color: var(--ink); }
+  .sel.active { border-color: var(--line-strong); color: var(--ink); font-weight: 500; }
+
+  .list { overflow-y: auto; padding: 2px 8px 6px; min-height: 110px; max-height: 256px; }
+  .list::-webkit-scrollbar { width: 4px; }
+  .list::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 99px; }
+  .empty { text-align: center; color: var(--muted); font-size: 12px; padding: 34px 16px; line-height: 1.6; }
+
+  /* 宽松双行账号卡片：彻底解决昵称被挤压 */
+  .row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 8px; border-radius: 10px;
+    margin-bottom: 2px; border: 1px solid transparent;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+  .row:hover { background: var(--inset); border-color: var(--line); }
+  .row input[type="checkbox"] { accent-color: var(--accent); width: 14px; height: 14px; flex-shrink: 0; margin: 0; cursor: pointer; }
+  .ava-link { display: block; flex-shrink: 0; text-decoration: none; }
+  .ava { width: 34px; height: 34px; border-radius: 999px; object-fit: cover; background: var(--surface-2); display: block; }
+
+  .meta { flex: 1; min-width: 0; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 2px; }
+  .name-row { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .name-txt {
+    font-size: 12.5px; font-weight: 600; color: var(--ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .vbadge { width: 13px; height: 13px; color: #38bdf8; flex-shrink: 0; display: inline-block; }
+  .fcount {
+    font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums;
+    flex-shrink: 0; margin-left: 2px;
+  }
+
+  .sub-row { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 5px; min-width: 0; }
+  .handle-txt {
+    font-size: 11px; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+  }
+  .tags { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; }
+  .rtag {
+    font-size: 9.5px; font-weight: 500; padding: 1px 5px; border-radius: 4px;
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
+    line-height: 1.3; flex-shrink: 0;
+  }
+  .rtag.nb { color: var(--danger); border-color: var(--danger-line); background: var(--danger-soft); }
+  .rtag.nv { color: var(--warn); border-color: var(--warn-line); background: var(--warn-soft); }
+
+  .row-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+  .act-mini {
+    border: 1px solid transparent; background: transparent; color: var(--dim);
+    width: 22px; height: 24px; border-radius: 6px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; padding: 0;
+    transition: all 0.12s ease;
+  }
+  .row:hover .act-mini { color: var(--muted); }
+  .act-mini:hover { background: var(--surface-2); border-color: var(--line); color: var(--ink) !important; }
+  .act-mini svg { width: 12px; height: 12px; display: block; }
+
+  .unfollow-one {
+    border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink-2);
+    border-radius: 7px; height: 25px; padding: 0 9px; font-size: 11px; font-weight: 500; cursor: pointer;
+    flex-shrink: 0; transition: all 0.12s ease;
+  }
+  .unfollow-one:hover { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-line); }
+  .unfollow-one:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .load-more {
+    width: 100%; margin-top: 4px; height: 30px; border-radius: 8px;
+    border: 1px dashed var(--line-strong); background: transparent; color: var(--muted);
+    font: 500 11.5px/1 inherit; cursor: pointer; transition: color 0.12s ease, border-color 0.12s ease;
+  }
+  .load-more:hover { color: var(--ink); border-color: var(--ink-2); }
+
+  /* 底部批处理栏 */
+  .ft {
+    padding: 9px 11px; border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--inset);
+  }
+  .ft-left { display: flex; align-items: center; gap: 8px; }
+  .chk { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--ink-2); cursor: pointer; }
+  .chk input { accent-color: var(--accent); margin: 0; cursor: pointer; }
+  .pick-btn {
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink-2);
+    border-radius: 6px; height: 24px; padding: 0 8px; font-size: 11px; font-weight: 500;
+    cursor: pointer; transition: all 0.12s ease;
+  }
+  .pick-btn:hover { color: var(--ink); border-color: var(--ink-2); }
+  .pick-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .ft-right { display: flex; align-items: center; gap: 6px; }
+  .wl-batch-btn {
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink-2);
+    border-radius: 8px; height: 30px; padding: 0 10px; font-size: 11.5px; font-weight: 500;
+    cursor: pointer; transition: all 0.12s ease;
+  }
+  .wl-batch-btn:hover { color: var(--ink); border-color: var(--ink-2); }
+  .batch-btn {
+    border: 1px solid transparent; background: var(--btn-bg); color: var(--btn-ink);
+    border-radius: 8px; height: 30px; padding: 0 13px; font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: opacity 0.14s ease, background 0.14s ease;
+  }
+  .batch-btn.stop { background: var(--stop-bg); color: var(--stop-ink); border-color: var(--stop-line); }
+  .batch-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- 顶部栏 -->
+    <div class="head">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="">
+        <div class="brand-txt">
+          <div class="title">互关清理 · 陈铭</div>
+          <div class="sub-line">
+            <button id="acctBtn" class="acct-btn" type="button" title="点击修改扫描账号">@待识别</button>
+            <input id="inpHandle" class="acct-inp" placeholder="@用户名" hidden>
+            <span class="sub-dot">·</span>
+            <span id="subMeta">未扫描</span>
+          </div>
+        </div>
+      </div>
+      <div class="hd-right">
+        <button id="themeBtn" class="icon-btn" type="button" title="切换浅色 / 深色模式" aria-label="切换主题">
+          <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" hidden>
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>
+          </svg>
+          <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+        </button>
+        <button id="btnSafety" class="icon-btn" type="button" title="清理节奏与白名单管理">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+        <span class="pill" id="scanTag">待机</span>
+      </div>
+    </div>
+
+    <!-- 概览卡 -->
+    <div class="card">
+      <div class="hero-stats">
+        <div class="hero-main">
+          <div class="lbl">待清理</div>
+          <div id="stNotBack" class="num">0</div>
+        </div>
+        <div class="sub-stats">
+          <div class="sub-stat"><b id="stFollowing">0</b><span id="lblFollowing">当前关注</span></div>
+          <div class="sub-stat"><b id="stMutual">0</b><span>互关</span></div>
+          <div class="sub-stat"><b id="stDay">0</b><span>今日已清</span></div>
+        </div>
+      </div>
+      <div class="action-row">
+        <button class="scan-btn" id="btnScan" type="button">开始扫描</button>
+        <button class="ghost-btn" id="btnFreshScan" type="button" hidden>重头扫</button>
+      </div>
+    </div>
+
+    <!-- 极简单行进度与状态条 -->
+    <div class="status-strip" id="msgBanner" hidden>
+      <div class="strip-bar" id="stripBar"></div>
+      <div class="strip-txt" id="stripTxt"></div>
+      <div class="strip-actions" id="stripActions"></div>
+    </div>
+
+    <!-- 设置与白名单抽屉 -->
+    <div class="safety-box" id="safetyBox" hidden>
+      <div class="sf-row">
+        <div>
+          <div class="sf-row-title">冷却结束自动续扫</div>
+          <div class="sf-row-desc">提前避开 429 频控，后台倒计时结束无缝续扫</div>
+        </div>
+        <label class="switch">
+          <input id="chkAutoResume" type="checkbox" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="sf-sec-head">
+        <span class="sf-title">取关节奏</span>
+      </div>
+      <div class="preset-bar">
+        <button id="preFast" type="button">极速</button>
+        <button id="preSteady" type="button">稳健</button>
+        <button id="preGentle" type="button">温和</button>
+      </div>
+      <div class="preset-hint" id="presetHint"></div>
+
+      <div class="safety-grid">
+        <label>单批 (0不限)<input id="sfBatch" type="number" min="0" max="500"></label>
+        <label>每小时 (0不限)<input id="sfHour" type="number" min="0" max="300"></label>
+        <label>每日 (0不限)<input id="sfDay" type="number" min="0" max="5000"></label>
+      </div>
+      <div class="sf-foot">
+        <span style="font-size:11px;color:var(--muted)">间隔(秒) <input id="sfMinD" class="sf-inline-inp" type="number" min="1" max="120"> – <input id="sfMaxD" class="sf-inline-inp" type="number" min="1" max="180"></span>
+        <button class="sf-save" id="sfSave" type="button">保存</button>
+      </div>
+
+      <div class="wl-sec">
+        <div class="wl-head">
+          <span>白名单保护（<b id="wlCnt">0</b> 位）</span>
+          <div class="wl-tools">
+            <button id="wlExport" class="wl-link" type="button">导出</button>
+            <button id="wlImport" class="wl-link" type="button">导入</button>
+            <button id="wlClear" class="wl-link danger" type="button" hidden>清空</button>
+            <input id="wlFileInp" type="file" accept=".json,application/json" hidden>
+          </div>
+        </div>
+        <div class="wl-add-row">
+          <input id="wlAddInp" placeholder="输入 @用户名 手动保护">
+          <button id="wlAddBtn" type="button">添加</button>
+        </div>
+        <div id="wlChips" class="wl-chips"></div>
+      </div>
+    </div>
+
+    <!-- 待清理列表卡片 -->
+    <div class="list-card">
+      <div class="filter-bar">
+        <button id="fltAll" class="on" type="button">全部</button>
+        <button id="fltNotBack" type="button">未回关</button>
+        <button id="fltNotBlue" type="button">非蓝V</button>
+        <button id="fltNotZh" type="button">非中文</button>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input class="search" id="inpSearch" placeholder="搜索昵称、@用户名或简介">
+        </div>
+        <div class="ctrl-row">
+          <select id="selCombo" class="sel" aria-label="组合筛选">
+            <option value="none">组合筛选：不限</option>
+            <option value="nb_nz">未回关 + 非中文</option>
+            <option value="nb_nv">未回关 + 非蓝V</option>
+            <option value="nv_nz">非蓝V + 非中文</option>
+            <option value="all3">三项同时命中</option>
+          </select>
+          <select id="selSort" class="sel" aria-label="排序方式">
+            <option value="default">排序：默认优先</option>
+            <option value="followers_asc">排序：粉丝最少</option>
+            <option value="followers_desc">排序：粉丝最多</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="list" id="userList"></div>
+
+      <div class="ft">
+        <div class="ft-left">
+          <label class="chk"><input type="checkbox" id="chkAll"> 全选</label>
+          <button id="btnPick50" class="pick-btn" type="button">选前 50</button>
+        </div>
+        <div class="ft-right">
+          <button id="btnWlBatch" class="wl-batch-btn" type="button" hidden>保护</button>
+          <button class="batch-btn" id="btnBatch" type="button" disabled>取关选中</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
